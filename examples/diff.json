@@ -1,0 +1,626 @@
+{
+  "tool": "machinekey-audit",
+  "version": "0.1.0",
+  "generated_utc": "2026-12-11T17:53:43+00:00",
+  "mode": "diff",
+  "fingerprints": {
+    "algorithm": "HMAC-SHA256, first 16 hex digits",
+    "salt_id": "39b68a1e4e8f",
+    "salt_source": "random, this run only"
+  },
+  "disclosed_key_list": null,
+  "summary": {
+    "findings": {
+      "critical": 0,
+      "high": 2,
+      "medium": 8,
+      "low": 2,
+      "info": 0
+    },
+    "incomplete": false,
+    "diff": {
+      "explicit_pre": 6,
+      "explicit_post": 6,
+      "unchanged": 2,
+      "rotated": 4,
+      "new": 0,
+      "removed_elements": 0,
+      "protected_unchanged": 0,
+      "protected_changed": 0,
+      "registry_unchanged": 0,
+      "registry_changed": 1,
+      "auto_hosts_unproven": [],
+      "hosts_missing": [],
+      "rotation_shown": false
+    }
+  },
+  "findings": [
+    {
+      "rule": "MKA201",
+      "severity": "high",
+      "title": "Rotation not proven: key unchanged",
+      "detail": "decryptionKey k:3f50ef985227c2d8 in the post snapshot already existed in the pre snapshot (2 place(s)). An attacker who took the old key still has this one.",
+      "where": [
+        "web01:inetpub/wwwroot/admin/web.config:4 decryptionKey",
+        "pre: web01:inetpub/wwwroot/admin/web.config.bak:4 decryptionKey",
+        "pre: web01:inetpub/wwwroot/admin/web.config:4 decryptionKey"
+      ],
+      "source": "cisa"
+    },
+    {
+      "rule": "MKA201",
+      "severity": "high",
+      "title": "Rotation not proven: key unchanged",
+      "detail": "validationKey k:85f21e0dc1233c68 in the post snapshot already existed in the pre snapshot (4 place(s)). An attacker who took the old key still has this one.",
+      "where": [
+        "web01:inetpub/wwwroot/admin/web.config:4 validationKey",
+        "pre: web01:inetpub/wwwroot/admin/web.config.bak:4 validationKey",
+        "pre: web01:inetpub/wwwroot/admin/web.config:4 validationKey",
+        "pre: web01:inetpub/wwwroot/shop/web.config:4 validationKey",
+        "pre: web02:inetpub/wwwroot/shop/web.config:4 validationKey"
+      ],
+      "source": "cisa"
+    },
+    {
+      "rule": "MKA104",
+      "severity": "medium",
+      "title": "Same key on several hosts (farm-shaped)",
+      "detail": "Key k:c61da520abb7682d is used for the same application path on 2 hosts: web01, web02. That is how a web farm is meant to work, but rotation has to reach every node with the same new value, and one exposed node exposes the farm.",
+      "where": [
+        "web01:inetpub/wwwroot/shop/web.config:4 decryptionKey",
+        "web02:inetpub/wwwroot/shop/web.config:4 decryptionKey"
+      ],
+      "source": "ms_ti"
+    },
+    {
+      "rule": "MKA104",
+      "severity": "medium",
+      "title": "Same key on several hosts (farm-shaped)",
+      "detail": "Key k:fce0d4500d1dbc12 is used for the same application path on 2 hosts: web01, web02. That is how a web farm is meant to work, but rotation has to reach every node with the same new value, and one exposed node exposes the farm.",
+      "where": [
+        "web01:inetpub/wwwroot/shop/web.config:4 validationKey",
+        "web02:inetpub/wwwroot/shop/web.config:4 validationKey"
+      ],
+      "source": "ms_ti"
+    },
+    {
+      "rule": "MKA105",
+      "severity": "medium",
+      "title": "Explicit key stored in plaintext",
+      "detail": "validationKey and decryptionKey sit unencrypted in the file. Microsoft recommends encrypting the machineKey section at deployment so the values never exist in plaintext on disk.",
+      "where": [
+        "web01:inetpub/wwwroot/admin/web.config:4"
+      ],
+      "source": "ms_ti"
+    },
+    {
+      "rule": "MKA105",
+      "severity": "medium",
+      "title": "Explicit key stored in plaintext",
+      "detail": "validationKey and decryptionKey sit unencrypted in the file. Microsoft recommends encrypting the machineKey section at deployment so the values never exist in plaintext on disk.",
+      "where": [
+        "web01:inetpub/wwwroot/shop/web.config:4"
+      ],
+      "source": "ms_ti"
+    },
+    {
+      "rule": "MKA105",
+      "severity": "medium",
+      "title": "Explicit key stored in plaintext",
+      "detail": "validationKey and decryptionKey sit unencrypted in the file. Microsoft recommends encrypting the machineKey section at deployment so the values never exist in plaintext on disk.",
+      "where": [
+        "web02:inetpub/wwwroot/shop/web.config:4"
+      ],
+      "source": "ms_ti"
+    },
+    {
+      "rule": "MKA107",
+      "severity": "medium",
+      "title": "Key material in an XML comment",
+      "detail": "A commented-out <machineKey> still carries validationKey and decryptionKey. ASP.NET ignores it; an attacker searching config files for machineKey does not.",
+      "where": [
+        "web02:Framework64/v4.0.30319/Config/web.config:4 (in a comment)"
+      ],
+      "source": "huntress"
+    },
+    {
+      "rule": "MKA108",
+      "severity": "medium",
+      "title": "Key material in a backup copy of a config file",
+      "detail": "inetpub/wwwroot/admin/web.config.bak is not a live config name but holds validationKey and decryptionKey in plaintext.",
+      "where": [
+        "web01:inetpub/wwwroot/admin/web.config.bak:4"
+      ],
+      "source": "huntress"
+    },
+    {
+      "rule": "MKA112",
+      "severity": "medium",
+      "title": "Legacy decryption algorithm 3DES",
+      "detail": "The schema page says this algorithm is included only for legacy purposes.",
+      "where": [
+        "web01:inetpub/wwwroot/admin/web.config:4"
+      ],
+      "source": "ms_schema"
+    },
+    {
+      "rule": "MKA111",
+      "severity": "low",
+      "title": "validation=SHA1 means HMACSHA1",
+      "detail": "The schema page reserves HMACSHA1 for the case where validation is set to AES for view-state encryption, and otherwise points to HMACSHA256, HMACSHA384 or HMACSHA512.",
+      "where": [
+        "web01:inetpub/wwwroot/admin/web.config:4"
+      ],
+      "source": "ms_schema"
+    },
+    {
+      "rule": "MKA117",
+      "severity": "low",
+      "title": "AutoGenerate without IsolateApps",
+      "detail": "validationKey uses AutoGenerate with no IsolateApps or IsolateByAppId modifier, so applications that read the same auto-generated key share it instead of each deriving its own.",
+      "where": [
+        "web02:Framework64/v4.0.30319/Config/web.config:5"
+      ],
+      "source": "ms_schema"
+    }
+  ],
+  "snapshots": {
+    "pre": {
+      "hosts": [
+        "web01",
+        "web02"
+      ],
+      "config_files": 5,
+      "reg_files": 1,
+      "skipped_links": 0,
+      "machine_keys": [
+        {
+          "host": "web01",
+          "file": "inetpub/wwwroot/admin/web.config",
+          "line": 4,
+          "ordinal": 0,
+          "location": null,
+          "element_path": "configuration/system.web/machineKey",
+          "validation": "SHA1",
+          "validation_explicit": true,
+          "decryption": "3DES",
+          "decryption_explicit": true,
+          "compatibility_mode": null,
+          "validation_key": {
+            "mode": "explicit",
+            "modifiers": [],
+            "fingerprint": "k:85f21e0dc1233c68",
+            "hex_length": 64,
+            "publicly_disclosed": false
+          },
+          "decryption_key": {
+            "mode": "explicit",
+            "modifiers": [],
+            "fingerprint": "k:3f50ef985227c2d8",
+            "hex_length": 48,
+            "publicly_disclosed": false
+          },
+          "protected": false,
+          "protection_provider": null,
+          "ciphertext_fingerprint": null,
+          "config_source": null,
+          "in_comment": false,
+          "backup_file": false
+        },
+        {
+          "host": "web01",
+          "file": "inetpub/wwwroot/admin/web.config.bak",
+          "line": 4,
+          "ordinal": 0,
+          "location": null,
+          "element_path": "configuration/system.web/machineKey",
+          "validation": "HMACSHA256",
+          "validation_explicit": true,
+          "decryption": "AES",
+          "decryption_explicit": true,
+          "compatibility_mode": null,
+          "validation_key": {
+            "mode": "explicit",
+            "modifiers": [],
+            "fingerprint": "k:85f21e0dc1233c68",
+            "hex_length": 64,
+            "publicly_disclosed": false
+          },
+          "decryption_key": {
+            "mode": "explicit",
+            "modifiers": [],
+            "fingerprint": "k:3f50ef985227c2d8",
+            "hex_length": 48,
+            "publicly_disclosed": false
+          },
+          "protected": false,
+          "protection_provider": null,
+          "ciphertext_fingerprint": null,
+          "config_source": null,
+          "in_comment": false,
+          "backup_file": true
+        },
+        {
+          "host": "web01",
+          "file": "inetpub/wwwroot/shop/web.config",
+          "line": 4,
+          "ordinal": 0,
+          "location": null,
+          "element_path": "configuration/system.web/machineKey",
+          "validation": "HMACSHA256",
+          "validation_explicit": true,
+          "decryption": "AES",
+          "decryption_explicit": true,
+          "compatibility_mode": null,
+          "validation_key": {
+            "mode": "explicit",
+            "modifiers": [],
+            "fingerprint": "k:85f21e0dc1233c68",
+            "hex_length": 64,
+            "publicly_disclosed": false
+          },
+          "decryption_key": {
+            "mode": "explicit",
+            "modifiers": [],
+            "fingerprint": "k:947fd59fb9df0794",
+            "hex_length": 64,
+            "publicly_disclosed": false
+          },
+          "protected": false,
+          "protection_provider": null,
+          "ciphertext_fingerprint": null,
+          "config_source": null,
+          "in_comment": false,
+          "backup_file": false
+        },
+        {
+          "host": "web02",
+          "file": "Framework64/v4.0.30319/Config/web.config",
+          "line": 4,
+          "ordinal": 0,
+          "location": null,
+          "element_path": "(comment)",
+          "validation": "HMACSHA256",
+          "validation_explicit": true,
+          "decryption": "AES",
+          "decryption_explicit": true,
+          "compatibility_mode": null,
+          "validation_key": {
+            "mode": "explicit",
+            "modifiers": [],
+            "fingerprint": "k:edf233d6f87a8990",
+            "hex_length": 64,
+            "publicly_disclosed": false
+          },
+          "decryption_key": {
+            "mode": "explicit",
+            "modifiers": [],
+            "fingerprint": "k:c9d8a5c946048c2a",
+            "hex_length": 64,
+            "publicly_disclosed": false
+          },
+          "protected": false,
+          "protection_provider": null,
+          "ciphertext_fingerprint": null,
+          "config_source": null,
+          "in_comment": true,
+          "backup_file": false
+        },
+        {
+          "host": "web02",
+          "file": "Framework64/v4.0.30319/Config/web.config",
+          "line": 5,
+          "ordinal": 0,
+          "location": null,
+          "element_path": "configuration/system.web/machineKey",
+          "validation": "HMACSHA256",
+          "validation_explicit": false,
+          "decryption": "Auto",
+          "decryption_explicit": false,
+          "compatibility_mode": null,
+          "validation_key": {
+            "mode": "auto",
+            "modifiers": [],
+            "fingerprint": null,
+            "hex_length": null,
+            "publicly_disclosed": false
+          },
+          "decryption_key": {
+            "mode": "default",
+            "modifiers": [
+              "IsolateApps"
+            ],
+            "fingerprint": null,
+            "hex_length": null,
+            "publicly_disclosed": false
+          },
+          "protected": false,
+          "protection_provider": null,
+          "ciphertext_fingerprint": null,
+          "config_source": null,
+          "in_comment": false,
+          "backup_file": false
+        },
+        {
+          "host": "web02",
+          "file": "inetpub/wwwroot/shop/web.config",
+          "line": 4,
+          "ordinal": 0,
+          "location": null,
+          "element_path": "configuration/system.web/machineKey",
+          "validation": "HMACSHA256",
+          "validation_explicit": true,
+          "decryption": "AES",
+          "decryption_explicit": true,
+          "compatibility_mode": null,
+          "validation_key": {
+            "mode": "explicit",
+            "modifiers": [],
+            "fingerprint": "k:85f21e0dc1233c68",
+            "hex_length": 64,
+            "publicly_disclosed": false
+          },
+          "decryption_key": {
+            "mode": "explicit",
+            "modifiers": [],
+            "fingerprint": "k:947fd59fb9df0794",
+            "hex_length": 64,
+            "publicly_disclosed": false
+          },
+          "protected": false,
+          "protection_provider": null,
+          "ciphertext_fingerprint": null,
+          "config_source": null,
+          "in_comment": false,
+          "backup_file": false
+        }
+      ],
+      "registry_values": [
+        {
+          "host": "web02",
+          "file": "aspnet-hklm.reg",
+          "line": 4,
+          "key_path": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\ASP.NET\\4.0.30319.0\\AutoGenKeys\\S-1-5-82-0000",
+          "name": "AutoGenKeyV4",
+          "fingerprint": "b:67bba26d1eba8389",
+          "length": 40
+        }
+      ],
+      "problems": []
+    },
+    "post": {
+      "hosts": [
+        "web01",
+        "web02"
+      ],
+      "config_files": 5,
+      "reg_files": 1,
+      "skipped_links": 0,
+      "machine_keys": [
+        {
+          "host": "web01",
+          "file": "inetpub/wwwroot/admin/web.config",
+          "line": 4,
+          "ordinal": 0,
+          "location": null,
+          "element_path": "configuration/system.web/machineKey",
+          "validation": "SHA1",
+          "validation_explicit": true,
+          "decryption": "3DES",
+          "decryption_explicit": true,
+          "compatibility_mode": null,
+          "validation_key": {
+            "mode": "explicit",
+            "modifiers": [],
+            "fingerprint": "k:85f21e0dc1233c68",
+            "hex_length": 64,
+            "publicly_disclosed": false
+          },
+          "decryption_key": {
+            "mode": "explicit",
+            "modifiers": [],
+            "fingerprint": "k:3f50ef985227c2d8",
+            "hex_length": 48,
+            "publicly_disclosed": false
+          },
+          "protected": false,
+          "protection_provider": null,
+          "ciphertext_fingerprint": null,
+          "config_source": null,
+          "in_comment": false,
+          "backup_file": false
+        },
+        {
+          "host": "web01",
+          "file": "inetpub/wwwroot/admin/web.config.bak",
+          "line": 4,
+          "ordinal": 0,
+          "location": null,
+          "element_path": "configuration/system.web/machineKey",
+          "validation": "HMACSHA256",
+          "validation_explicit": true,
+          "decryption": "AES",
+          "decryption_explicit": true,
+          "compatibility_mode": null,
+          "validation_key": {
+            "mode": "explicit",
+            "modifiers": [],
+            "fingerprint": "k:85f21e0dc1233c68",
+            "hex_length": 64,
+            "publicly_disclosed": false
+          },
+          "decryption_key": {
+            "mode": "explicit",
+            "modifiers": [],
+            "fingerprint": "k:3f50ef985227c2d8",
+            "hex_length": 48,
+            "publicly_disclosed": false
+          },
+          "protected": false,
+          "protection_provider": null,
+          "ciphertext_fingerprint": null,
+          "config_source": null,
+          "in_comment": false,
+          "backup_file": true
+        },
+        {
+          "host": "web01",
+          "file": "inetpub/wwwroot/shop/web.config",
+          "line": 4,
+          "ordinal": 0,
+          "location": null,
+          "element_path": "configuration/system.web/machineKey",
+          "validation": "HMACSHA256",
+          "validation_explicit": true,
+          "decryption": "AES",
+          "decryption_explicit": true,
+          "compatibility_mode": null,
+          "validation_key": {
+            "mode": "explicit",
+            "modifiers": [],
+            "fingerprint": "k:fce0d4500d1dbc12",
+            "hex_length": 64,
+            "publicly_disclosed": false
+          },
+          "decryption_key": {
+            "mode": "explicit",
+            "modifiers": [],
+            "fingerprint": "k:c61da520abb7682d",
+            "hex_length": 64,
+            "publicly_disclosed": false
+          },
+          "protected": false,
+          "protection_provider": null,
+          "ciphertext_fingerprint": null,
+          "config_source": null,
+          "in_comment": false,
+          "backup_file": false
+        },
+        {
+          "host": "web02",
+          "file": "Framework64/v4.0.30319/Config/web.config",
+          "line": 4,
+          "ordinal": 0,
+          "location": null,
+          "element_path": "(comment)",
+          "validation": "HMACSHA256",
+          "validation_explicit": true,
+          "decryption": "AES",
+          "decryption_explicit": true,
+          "compatibility_mode": null,
+          "validation_key": {
+            "mode": "explicit",
+            "modifiers": [],
+            "fingerprint": "k:edf233d6f87a8990",
+            "hex_length": 64,
+            "publicly_disclosed": false
+          },
+          "decryption_key": {
+            "mode": "explicit",
+            "modifiers": [],
+            "fingerprint": "k:c9d8a5c946048c2a",
+            "hex_length": 64,
+            "publicly_disclosed": false
+          },
+          "protected": false,
+          "protection_provider": null,
+          "ciphertext_fingerprint": null,
+          "config_source": null,
+          "in_comment": true,
+          "backup_file": false
+        },
+        {
+          "host": "web02",
+          "file": "Framework64/v4.0.30319/Config/web.config",
+          "line": 5,
+          "ordinal": 0,
+          "location": null,
+          "element_path": "configuration/system.web/machineKey",
+          "validation": "HMACSHA256",
+          "validation_explicit": false,
+          "decryption": "Auto",
+          "decryption_explicit": false,
+          "compatibility_mode": null,
+          "validation_key": {
+            "mode": "auto",
+            "modifiers": [],
+            "fingerprint": null,
+            "hex_length": null,
+            "publicly_disclosed": false
+          },
+          "decryption_key": {
+            "mode": "default",
+            "modifiers": [
+              "IsolateApps"
+            ],
+            "fingerprint": null,
+            "hex_length": null,
+            "publicly_disclosed": false
+          },
+          "protected": false,
+          "protection_provider": null,
+          "ciphertext_fingerprint": null,
+          "config_source": null,
+          "in_comment": false,
+          "backup_file": false
+        },
+        {
+          "host": "web02",
+          "file": "inetpub/wwwroot/shop/web.config",
+          "line": 4,
+          "ordinal": 0,
+          "location": null,
+          "element_path": "configuration/system.web/machineKey",
+          "validation": "HMACSHA256",
+          "validation_explicit": true,
+          "decryption": "AES",
+          "decryption_explicit": true,
+          "compatibility_mode": null,
+          "validation_key": {
+            "mode": "explicit",
+            "modifiers": [],
+            "fingerprint": "k:fce0d4500d1dbc12",
+            "hex_length": 64,
+            "publicly_disclosed": false
+          },
+          "decryption_key": {
+            "mode": "explicit",
+            "modifiers": [],
+            "fingerprint": "k:c61da520abb7682d",
+            "hex_length": 64,
+            "publicly_disclosed": false
+          },
+          "protected": false,
+          "protection_provider": null,
+          "ciphertext_fingerprint": null,
+          "config_source": null,
+          "in_comment": false,
+          "backup_file": false
+        }
+      ],
+      "registry_values": [
+        {
+          "host": "web02",
+          "file": "aspnet-hklm.reg",
+          "line": 4,
+          "key_path": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\ASP.NET\\4.0.30319.0\\AutoGenKeys\\S-1-5-82-0000",
+          "name": "AutoGenKeyV4",
+          "fingerprint": "b:d976a79926cce8ec",
+          "length": 40
+        }
+      ],
+      "problems": []
+    }
+  },
+  "git_sightings": [],
+  "sources": {
+    "cisa": "https://www.cisa.gov/news-events/alerts/2026/12/10/critical-vulnerability-impacting-aspnet-and-net-framework-requires-immediate-patching",
+    "huntress": "https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet",
+    "ms_waf": "https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/addressing-nemesiis-cve-2026-142748-upgrade-guidance-and-azure-waf-mitigations/4580359",
+    "ms_schema": "https://learn.microsoft.com/en-us/previous-versions/dotnet/netframework-4.0/w8h3skw9(v=vs.100)",
+    "ms_ti": "https://www.microsoft.com/en-us/security/blog/2025/02/06/code-injection-attacks-using-publicly-disclosed-asp-net-machine-keys/",
+    "ms_crypto45": "https://devblogs.microsoft.com/dotnet/cryptographic-improvements-in-asp-net-4-5-pt-1/",
+    "mstic": "https://github.com/microsoft/mstic/tree/master/RapidReleaseTI"
+  },
+  "disclaimer": "Engineering checklist, not legal advice. Triage output is not proof of compromise."
+}

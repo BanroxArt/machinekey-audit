@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it using these metadata.
+type: software
+title: machinekey-audit
+abstract: >-
+  Offline audit of ASP.NET machineKey settings across a copied IIS configuration tree, written
+  for the CVE-2026-142748 (NemesIIS) post-patch step of rotating machine keys. Inventories every
+  machineKey element with keyed HMAC-SHA256 fingerprints instead of key material, flags publicly
+  disclosed, shared, plaintext, committed and legacy-algorithm keys, diffs a pre-patch snapshot
+  against a post-rotation snapshot (including AutoGenKey registry exports) to show whether
+  rotation happened, and lists recently modified ASP.NET files for webshell triage. Engineering
+  checklist, not legal advice. Tested on synthetic data only.
+authors:
+  - family-names: Akopian
+    given-names: Art
+    affiliation: Banrox Inc.
+    email: opensource@banrox.com
+    orcid: "https://orcid.org/0009-0005-9105-2459"
+repository-code: https://github.com/BanroxArt/machinekey-audit
+license: MIT
+version: 0.1.0
+date-released: 2026-12-11
+keywords:
+  - aspnet
+  - iis
+  - machinekey
+  - viewstate
+  - key-rotation
+  - incident-response
+  - cve-2026-142748
+  - nemesiis
