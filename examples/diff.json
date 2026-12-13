@@ -1,11 +1,11 @@
 {
   "tool": "machinekey-audit",
   "version": "0.1.0",
-  "generated_utc": "2026-12-11T17:53:43+00:00",
+  "generated_utc": "2026-12-13T23:53:44+00:00",
   "mode": "diff",
   "fingerprints": {
     "algorithm": "HMAC-SHA256, first 16 hex digits",
-    "salt_id": "39b68a1e4e8f",
+    "salt_id": "4fa46b0110ae",
     "salt_source": "random, this run only"
   },
   "disclosed_key_list": null,
@@ -29,7 +29,7 @@
       "protected_changed": 0,
       "registry_unchanged": 0,
       "registry_changed": 1,
-      "auto_hosts_unproven": [],
+      "auto_hosts_no_registry_evidence": [],
       "hosts_missing": [],
       "rotation_shown": false
     }
@@ -38,8 +38,8 @@
     {
       "rule": "MKA201",
       "severity": "high",
-      "title": "Rotation not proven: key unchanged",
-      "detail": "decryptionKey k:3f50ef985227c2d8 in the post snapshot already existed in the pre snapshot (2 place(s)). An attacker who took the old key still has this one.",
+      "title": "Key unchanged since the pre snapshot",
+      "detail": "decryptionKey k:ff1d97a6c7963c3d in the post snapshot already existed in the pre snapshot (2 place(s)). An attacker who took the old key still has this one.",
       "where": [
         "web01:inetpub/wwwroot/admin/web.config:4 decryptionKey",
         "pre: web01:inetpub/wwwroot/admin/web.config.bak:4 decryptionKey",
@@ -50,8 +50,8 @@
     {
       "rule": "MKA201",
       "severity": "high",
-      "title": "Rotation not proven: key unchanged",
-      "detail": "validationKey k:85f21e0dc1233c68 in the post snapshot already existed in the pre snapshot (4 place(s)). An attacker who took the old key still has this one.",
+      "title": "Key unchanged since the pre snapshot",
+      "detail": "validationKey k:dfeba24418be9469 in the post snapshot already existed in the pre snapshot (4 place(s)). An attacker who took the old key still has this one.",
       "where": [
         "web01:inetpub/wwwroot/admin/web.config:4 validationKey",
         "pre: web01:inetpub/wwwroot/admin/web.config.bak:4 validationKey",
@@ -65,7 +65,7 @@
       "rule": "MKA104",
       "severity": "medium",
       "title": "Same key on several hosts (farm-shaped)",
-      "detail": "Key k:c61da520abb7682d is used for the same application path on 2 hosts: web01, web02. That is how a web farm is meant to work, but rotation has to reach every node with the same new value, and one exposed node exposes the farm.",
+      "detail": "Key k:de7993fc0e69502e is used for the same application path on 2 hosts: web01, web02. That is how a web farm is meant to work, but rotation has to reach every node with the same new value, and one exposed node exposes the farm.",
       "where": [
         "web01:inetpub/wwwroot/shop/web.config:4 decryptionKey",
         "web02:inetpub/wwwroot/shop/web.config:4 decryptionKey"
@@ -76,7 +76,7 @@
       "rule": "MKA104",
       "severity": "medium",
       "title": "Same key on several hosts (farm-shaped)",
-      "detail": "Key k:fce0d4500d1dbc12 is used for the same application path on 2 hosts: web01, web02. That is how a web farm is meant to work, but rotation has to reach every node with the same new value, and one exposed node exposes the farm.",
+      "detail": "Key k:97a172cd8e45a097 is used for the same application path on 2 hosts: web01, web02. That is how a web farm is meant to work, but rotation has to reach every node with the same new value, and one exposed node exposes the farm.",
       "where": [
         "web01:inetpub/wwwroot/shop/web.config:4 validationKey",
         "web02:inetpub/wwwroot/shop/web.config:4 validationKey"
@@ -189,14 +189,14 @@
           "validation_key": {
             "mode": "explicit",
             "modifiers": [],
-            "fingerprint": "k:85f21e0dc1233c68",
+            "fingerprint": "k:dfeba24418be9469",
             "hex_length": 64,
             "publicly_disclosed": false
           },
           "decryption_key": {
             "mode": "explicit",
             "modifiers": [],
-            "fingerprint": "k:3f50ef985227c2d8",
+            "fingerprint": "k:ff1d97a6c7963c3d",
             "hex_length": 48,
             "publicly_disclosed": false
           },
@@ -222,14 +222,14 @@
           "validation_key": {
             "mode": "explicit",
             "modifiers": [],
-            "fingerprint": "k:85f21e0dc1233c68",
+            "fingerprint": "k:dfeba24418be9469",
             "hex_length": 64,
             "publicly_disclosed": false
           },
           "decryption_key": {
             "mode": "explicit",
             "modifiers": [],
-            "fingerprint": "k:3f50ef985227c2d8",
+            "fingerprint": "k:ff1d97a6c7963c3d",
             "hex_length": 48,
             "publicly_disclosed": false
           },
@@ -255,14 +255,14 @@
           "validation_key": {
             "mode": "explicit",
             "modifiers": [],
-            "fingerprint": "k:85f21e0dc1233c68",
+            "fingerprint": "k:dfeba24418be9469",
             "hex_length": 64,
             "publicly_disclosed": false
           },
           "decryption_key": {
             "mode": "explicit",
             "modifiers": [],
-            "fingerprint": "k:947fd59fb9df0794",
+            "fingerprint": "k:99cd5be9012a727d",
             "hex_length": 64,
             "publicly_disclosed": false
           },
@@ -288,14 +288,14 @@
           "validation_key": {
             "mode": "explicit",
             "modifiers": [],
-            "fingerprint": "k:edf233d6f87a8990",
+            "fingerprint": "k:b12034a63a0c2d7a",
             "hex_length": 64,
             "publicly_disclosed": false
           },
           "decryption_key": {
             "mode": "explicit",
             "modifiers": [],
-            "fingerprint": "k:c9d8a5c946048c2a",
+            "fingerprint": "k:bfcb11ab25084432",
             "hex_length": 64,
             "publicly_disclosed": false
           },
@@ -356,14 +356,14 @@
           "validation_key": {
             "mode": "explicit",
             "modifiers": [],
-            "fingerprint": "k:85f21e0dc1233c68",
+            "fingerprint": "k:dfeba24418be9469",
             "hex_length": 64,
             "publicly_disclosed": false
           },
           "decryption_key": {
             "mode": "explicit",
             "modifiers": [],
-            "fingerprint": "k:947fd59fb9df0794",
+            "fingerprint": "k:99cd5be9012a727d",
             "hex_length": 64,
             "publicly_disclosed": false
           },
@@ -382,7 +382,7 @@
           "line": 4,
           "key_path": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\ASP.NET\\4.0.30319.0\\AutoGenKeys\\S-1-5-82-0000",
           "name": "AutoGenKeyV4",
-          "fingerprint": "b:67bba26d1eba8389",
+          "fingerprint": "b:80ce79efc55d5d62",
           "length": 40
         }
       ],
@@ -412,14 +412,14 @@
           "validation_key": {
             "mode": "explicit",
             "modifiers": [],
-            "fingerprint": "k:85f21e0dc1233c68",
+            "fingerprint": "k:dfeba24418be9469",
             "hex_length": 64,
             "publicly_disclosed": false
           },
           "decryption_key": {
             "mode": "explicit",
             "modifiers": [],
-            "fingerprint": "k:3f50ef985227c2d8",
+            "fingerprint": "k:ff1d97a6c7963c3d",
             "hex_length": 48,
             "publicly_disclosed": false
           },
@@ -445,14 +445,14 @@
           "validation_key": {
             "mode": "explicit",
             "modifiers": [],
-            "fingerprint": "k:85f21e0dc1233c68",
+            "fingerprint": "k:dfeba24418be9469",
             "hex_length": 64,
             "publicly_disclosed": false
           },
           "decryption_key": {
             "mode": "explicit",
             "modifiers": [],
-            "fingerprint": "k:3f50ef985227c2d8",
+            "fingerprint": "k:ff1d97a6c7963c3d",
             "hex_length": 48,
             "publicly_disclosed": false
           },
@@ -478,14 +478,14 @@
           "validation_key": {
             "mode": "explicit",
             "modifiers": [],
-            "fingerprint": "k:fce0d4500d1dbc12",
+            "fingerprint": "k:97a172cd8e45a097",
             "hex_length": 64,
             "publicly_disclosed": false
           },
           "decryption_key": {
             "mode": "explicit",
             "modifiers": [],
-            "fingerprint": "k:c61da520abb7682d",
+            "fingerprint": "k:de7993fc0e69502e",
             "hex_length": 64,
             "publicly_disclosed": false
           },
@@ -511,14 +511,14 @@
           "validation_key": {
             "mode": "explicit",
             "modifiers": [],
-            "fingerprint": "k:edf233d6f87a8990",
+            "fingerprint": "k:b12034a63a0c2d7a",
             "hex_length": 64,
             "publicly_disclosed": false
           },
           "decryption_key": {
             "mode": "explicit",
             "modifiers": [],
-            "fingerprint": "k:c9d8a5c946048c2a",
+            "fingerprint": "k:bfcb11ab25084432",
             "hex_length": 64,
             "publicly_disclosed": false
           },
@@ -579,14 +579,14 @@
           "validation_key": {
             "mode": "explicit",
             "modifiers": [],
-            "fingerprint": "k:fce0d4500d1dbc12",
+            "fingerprint": "k:97a172cd8e45a097",
             "hex_length": 64,
             "publicly_disclosed": false
           },
           "decryption_key": {
             "mode": "explicit",
             "modifiers": [],
-            "fingerprint": "k:c61da520abb7682d",
+            "fingerprint": "k:de7993fc0e69502e",
             "hex_length": 64,
             "publicly_disclosed": false
           },
@@ -605,7 +605,7 @@
           "line": 4,
           "key_path": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\ASP.NET\\4.0.30319.0\\AutoGenKeys\\S-1-5-82-0000",
           "name": "AutoGenKeyV4",
-          "fingerprint": "b:d976a79926cce8ec",
+          "fingerprint": "b:c299f5bffbc07f99",
           "length": 40
         }
       ],
@@ -614,7 +614,7 @@
   },
   "git_sightings": [],
   "sources": {
-    "cisa": "https://www.cisa.gov/news-events/alerts/2026/12/10/critical-vulnerability-impacting-aspnet-and-net-framework-requires-immediate-patching",
+    "cisa": "https://www.cisa.gov/news-events/alerts/2026/12/10/critical-vulnerabilities-impacting-aspnet-and-net-framework-require-immediate-patching",
     "huntress": "https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet",
     "ms_waf": "https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/addressing-nemesiis-cve-2026-142748-upgrade-guidance-and-azure-waf-mitigations/4580359",
     "ms_schema": "https://learn.microsoft.com/en-us/previous-versions/dotnet/netframework-4.0/w8h3skw9(v=vs.100)",

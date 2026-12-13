@@ -28,16 +28,16 @@ class Quote:
 SOURCES: dict[str, Source] = {
     "cisa": Source(
         "cisa",
-        "Critical Vulnerability Impacting ASP.NET and .NET Framework Requires Immediate Patching",
+        "Critical Vulnerabilities Impacting ASP.NET and .NET Framework Require Immediate Patching",
         "Cybersecurity and Infrastructure Security Agency",
         "2026-12-10",
-        "https://www.cisa.gov/news-events/alerts/2026/12/10/critical-vulnerability-impacting-aspnet-and-net-framework-requires-immediate-patching",
+        "https://www.cisa.gov/news-events/alerts/2026/12/10/critical-vulnerabilities-impacting-aspnet-and-net-framework-require-immediate-patching",
     ),
     "huntress": Source(
         "huntress",
         "Exploitation of NemesIIS (CVE-2026-142748) Targets IIS Servers Running ASP.NET",
         "Huntress",
-        "2026-12-09 (updated through 2026-12-10)",
+        "2026-12-09 (updated through 2026-12-12)",
         "https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet",
     ),
     "ms_waf": Source(
@@ -96,6 +96,15 @@ Q: dict[str, Quote] = {
     "hu_count": Quote(
         "huntress",
         "As of December 10 at 21:16 UTC, we have seen 3,247 servers (in about 2,945 organizations under 1,656 partners) impacted by NemesIIS exploitation.",
+    ),
+    "hu_count_latest": Quote(
+        "huntress",
+        "As of December 12 at 13:33 UTC, we have seen at least 3,395 servers in about 3,066 organizations under 1,584 partners impacted since the first exploitation we observed on December 8.",
+    ),
+    "hu_wave29": Quote("huntress", "This wave of attacks impacted 29 hosts (between 17:16 and 19:15 UTC)."),
+    "hu_key_tokens": Quote(
+        "huntress",
+        "the theft of machineKey tokens also may provide long-term capability for threat actors to return to machines",
     ),
     "hu_autogen": Quote(
         "huntress",

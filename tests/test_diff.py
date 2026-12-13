@@ -103,7 +103,7 @@ def test_removed_element_falls_back_to_auto(tmp_path: Path, fp: Fingerprinter) -
         tmp_path, fp, {"h/web.config": explicit("a")}, {"h/web.config": web_config("<compilation />")}
     )
     assert "MKA205" in rules(found) and "MKA204" in rules(found)
-    assert s.removed_elements == 1 and s.auto_hosts_unproven == ["h"]
+    assert s.removed_elements == 1 and s.auto_hosts_no_registry_evidence == ["h"]
 
 
 def test_auto_host_with_changed_registry(tmp_path: Path, fp: Fingerprinter) -> None:
@@ -114,7 +114,7 @@ def test_auto_host_with_changed_registry(tmp_path: Path, fp: Fingerprinter) -> N
         {"h/web.config": cfg, "h/aspnet.reg": reg_export({"AutoGenKeyV4": b"\x01" * 40})},
         {"h/web.config": cfg, "h/aspnet.reg": reg_export({"AutoGenKeyV4": b"\x02" * 40})},
     )
-    assert s.registry_changed == 1 and s.auto_hosts_unproven == [] and s.rotation_shown
+    assert s.registry_changed == 1 and s.auto_hosts_no_registry_evidence == [] and s.rotation_shown
     assert rules(found) == []
 
 
@@ -135,7 +135,7 @@ def test_auto_host_with_partial_registry_evidence(tmp_path: Path, fp: Fingerprin
             "h/b.reg": reg_export({"AutoGenKeyV4": b"\x03"}, other),
         },
     )
-    assert "MKA204" in rules(found) and s.auto_hosts_unproven == ["h"]
+    assert "MKA204" in rules(found) and s.auto_hosts_no_registry_evidence == ["h"]
 
 
 def test_auto_host_without_registry(tmp_path: Path, fp: Fingerprinter) -> None:

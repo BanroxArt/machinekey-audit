@@ -1,6 +1,6 @@
 # machinekey-audit
 
-Offline audit of ASP.NET `<machineKey>` settings across a copied IIS config tree, and a before/after diff that shows whether a machine-key rotation actually happened. It reads web.config, machine.config, root web.config and applicationHost.config files plus regedit exports, and reports keyed fingerprints of the keys, never the keys.
+Offline audit of ASP.NET `<machineKey>` settings across a copied IIS config tree, and a before/after diff that shows whether each configured machineKey value, and each auto-generated key value in the copied registry exports, changed between two snapshots. It reads web.config, machine.config, root web.config and applicationHost.config files plus regedit exports, and reports keyed fingerprints of the keys, never the keys.
 
 Built and maintained by Art Akopian, CEO of Banrox.
 
@@ -12,15 +12,15 @@ CVE-2026-142748 ("NemesIIS") is an unauthenticated code-injection bug in the ASP
 
 > "After applying patches on internet-facing or potentially exposed IIS servers, rotate ASP.NET machine keys and then restart IIS (or the host) to apply the change."
 
-Huntress has the reason. Exploitation it observed began on December 9, and by December 10 at 21:16 UTC it counted 3,247 affected servers. One payload it analysed "steals the ASP.NET machineKey. That includes the keys that IIS automatically generates, which are often forgotten." Huntress then says "with machineKey access, threat actors can forge ViewState, as machineKey is the cryptographic engine that protects ViewState from being read or tampered with" and "With this access, a threat actor could potentially get back into environments, even after a patch has been applied." Its detection notes add: "If key exposure cannot be ruled out, patching NemesIIS must be accompanied by machine-key rotation and invalidation of existing sessions."
+Huntress has the reason. The summary of its post says "The exploitation activity started on December 9.", but its later updates (December 11 and 12) count servers "impacted since the first exploitation we observed on December 8". On December 10 at 21:16 UTC it had seen 3,247 servers in its partner environments impacted; by December 12 at 13:33 UTC that was "at least 3,395 servers in about 3,066 organizations under 1,584 partners". In Update #3 (December 9, 11 PM ET) Huntress described one wave that hit 29 Remote Desktop gateway and RD Web Access hosts, carrying an in-memory DLL that "steals the ASP.NET machineKey. That includes the keys that IIS automatically generates, which are often forgotten." That payload is documented for that wave, not for every NemesIIS intrusion. Huntress also reports that attackers searched configuration files and the registry for machine keys more widely, and that "the theft of machineKey tokens also may provide long-term capability for threat actors to return to machines". Huntress then says "with machineKey access, threat actors can forge ViewState, as machineKey is the cryptographic engine that protects ViewState from being read or tampered with" and "With this access, a threat actor could potentially get back into environments, even after a patch has been applied." Its detection notes add: "If key exposure cannot be ruled out, patching NemesIIS must be accompanied by machine-key rotation and invalidation of existing sessions."
 
-So after the patch there are three questions per server, and a patch scanner answers none of them:
+After the patch, three questions remain for each server:
 
 1. Where are the machine keys, and which ones are explicit, auto-generated, encrypted, shared or sitting in a backup file?
 2. Did every one of them change between the snapshot taken before the patch window and the one taken after rotation?
 3. Did anything get dropped on disk while the server was exposed?
 
-Patch status, external scanning, IIS/HTTPERR log hunting and SIEM queries are already covered by [offseq/nemesiis-check](https://github.com/offseq/nemesiis-check). This tool does not repeat any of that. It covers the key inventory, the rotation proof, and a short file-timestamp triage list.
+Patch status, external scanning, IIS/HTTPERR log hunting and SIEM queries are already covered by [offseq/nemesiis-check](https://github.com/offseq/nemesiis-check). This tool does not repeat any of that. It covers the key inventory, a before/after check of whether each key changed, and a short file-timestamp triage list.
 
 ## Install and run
 
@@ -32,7 +32,7 @@ machinekey-audit inventory snapshots/2026-12-09 --salt-file run.salt \
 machinekey-audit diff snapshots/2026-12-09 snapshots/2026-12-12 --salt-file run.salt \
     --json diff.json --md diff.md
 machinekey-audit triage snapshots/2026-12-12/web01/inetpub \
-    "snapshots/2026-12-12/web01/Temporary ASP.NET Files" --since 2026-12-09 --md triage.md
+    "snapshots/2026-12-12/web01/Temporary ASP.NET Files" --since 2026-12-08 --md triage.md
 ```
 
 Nothing in the package opens a network connection. `--disclosed` takes Microsoft's `MachineKeys.csv` from [microsoft/mstic, RapidReleaseTI](https://github.com/microsoft/mstic/tree/master/RapidReleaseTI), which you download yourself. `--git REPO` (repeatable) also scans a repository's history for committed keys; it runs `git log` read-only.
@@ -127,7 +127,7 @@ Both trees are fingerprinted with the same salt in the same run, so equal finger
 | `MKA206` | medium | plaintext keys before, an encrypted section after: encrypting does not change a key, and the two cannot be compared |
 | `MKA208` | medium | a host in the pre tree is missing from the post tree |
 
-The post tree also gets every inventory rule. The summary line reads `Rotation: shown for every key in scope` only when none of MKA201 to MKA208 fired.
+The post tree also gets every inventory rule. The summary line reads `Key changes: every key in scope changed` only when none of MKA201 to MKA208 fired, and `Key changes: some keys unchanged or not comparable` otherwise.
 
 What a diff cannot show: that a changed ciphertext or changed registry blob holds a *new* key (it is consistent with one, nothing more), that IIS was restarted after the change (the last step of CISA's action), or that sessions and forms-authentication tickets issued under the old key were invalidated. Huntress's guidance includes "invalidation of existing sessions", and that is an application-level step this tool cannot see.
 
@@ -135,14 +135,14 @@ Microsoft's February 2025 post on publicly disclosed keys is blunt about the lim
 
 ## `triage` (triage only, not proof)
 
-Lists files ending `.aspx`, `.ashx`, `.asmx`, `.dll` or `.compiled` whose mtime is on or after `--since` (default 2026-12-09, midnight UTC; a bare date is UTC, a timestamp keeps its offset), and any file named like the keyed webshells Huntress reported, whatever its mtime. Huntress saw attackers "drop small keyed webshells (_vti_<6hex>.aspx) in subfolders (aspnet_client, system_web, Config, App_Start)", and notes that "restarting IIS would recycle its worker process, but the webshell is a file on disk, so it remains and can run again when IIS processes a request for it."
+Lists files ending `.aspx`, `.ashx`, `.asmx`, `.dll` or `.compiled`, and `.config` files and their backup copies (`web.config.bak`, `web.config~`, `web.config_old`), whose mtime is on or after `--since` (default 2026-12-08, midnight UTC; a bare date is UTC, a timestamp keeps its offset), and any file named like the keyed webshells Huntress reported, whatever its mtime. The default is the earlier date because Huntress's later updates put its first observed exploitation on December 8, not December 9. If a host may have been exposed earlier, or you are looking at CVE-2026-105519 as well, set `--since` further back. Huntress saw attackers "drop small keyed webshells (_vti_<6hex>.aspx) in subfolders (aspnet_client, system_web, Config, App_Start)", and notes that "restarting IIS would recycle its worker process, but the webshell is a file on disk, so it remains and can run again when IIS processes a request for it."
 
-`--ioc-sha256 FILE` hashes the listed files and marks matches against any SHA-256 digests in FILE (for example the hashes in the Huntress post). `--hash-all` hashes every file with a triage extension, so an IOC with an old mtime is still caught.
+`--ioc-sha256 FILE` hashes the listed files and marks matches against any SHA-256 digests in FILE (for example the hashes in the Huntress post). `--hash-all` hashes every triage file, config files included, so an IOC with an old mtime is still caught.
 
 Read the list as a starting point:
 
 - ASP.NET compiles pages on first request, so `App_Web_*.dll` and `.compiled` files appear in `Temporary ASP.NET Files` on any busy server. Huntress: "A vbc.exe launch or App_Web_*.dll write by itself is not proof of exploitation."
-- Any deployment after the cutoff makes its pages look new.
+- Any deployment after the cutoff makes its pages look new, and a routine config edit makes a `web.config` look new. Triage lists only that a config file changed after the cutoff, not what changed in it; the snapshot `diff` compares the key values inside configs.
 - mtime is whatever the writer set. Huntress: "An .ASPX webshell delivered to some machines has a modified date that seems to indicate it is 18 years old." An empty list does not clear a host.
 - The copy has to preserve modification times. Check one file you know before trusting the output.
 - Huntress also says to "Monitor the default Temporary ASP.NET Files directories and any custom ASP.NET tempDirectory." If `<compilation tempDirectory>` is set, copy that directory too.
@@ -168,7 +168,7 @@ Exit status for `triage` is 1 on an IOC match, or on any listed file with `--str
 - ASP.NET Core Data Protection key rings are a different system and out of scope.
 - `--git` reads commits reachable from refs (`git log --all`). Objects only in reflogs, stashes that were dropped, or unpacked garbage are not covered.
 - It does not patch, scan the network, read IIS logs or contact anything. See offseq/nemesiis-check for those.
-- Huntress also tells servers that missed the separate `iis2bleed` patch (CVE-2026-145705), which it says "can leak the ASP.NET machine key and is fixed in Microsoft's December cumulative update", to regenerate keys; and for the separate CVE-2026-105519 it says impacted organizations "should install the Windows out-of-band update for CVE-2026-105519, reboot, and rotate machine keys." The diff works the same for those rotations.
+- Huntress also tells servers that missed the separate `iis2bleed` patch (CVE-2026-145705), which it says "can leak the ASP.NET machine key and is fixed in Microsoft's December cumulative update", to regenerate keys; and for CVE-2026-105519, a separate path-equivalence flaw in IIS itself that CISA added to KEV on December 10, it says impacted organizations "should install the Windows out-of-band update for CVE-2026-105519, reboot, and rotate machine keys." The diff works the same for those rotations.
 
 ## Layout
 

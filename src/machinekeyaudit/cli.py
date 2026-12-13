@@ -76,15 +76,17 @@ def build_parser() -> argparse.ArgumentParser:
     _keys(df)
     _outputs(df)
 
-    tr = sub.add_parser("triage", help="list recent .aspx/.ashx/.asmx/.dll/.compiled files (triage only)")
+    tr = sub.add_parser(
+        "triage", help="list recent .aspx/.ashx/.asmx/.dll/.compiled/.config files (triage only)"
+    )
     tr.add_argument("roots", type=Path, nargs="+")
     tr.add_argument(
         "--since",
         default=DEFAULT_SINCE.date().isoformat(),
-        help="date or ISO timestamp; dates are midnight UTC (default: 2026-12-09)",
+        help="date or ISO timestamp; dates are midnight UTC (default: 2026-12-08)",
     )
     tr.add_argument("--ioc-sha256", type=Path, metavar="FILE", help="file of SHA-256 digests to match")
-    tr.add_argument("--hash-all", action="store_true", help="hash every file with a triage extension")
+    tr.add_argument("--hash-all", action="store_true", help="hash every triage file, config files included")
     tr.add_argument("--strict", action="store_true", help="exit 1 on any listed file, not only IOC matches")
     _outputs(tr)
 

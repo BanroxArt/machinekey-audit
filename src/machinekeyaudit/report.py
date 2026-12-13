@@ -149,7 +149,8 @@ def _triage_md(t: TriageResult | None) -> list[str]:
     out = [
         "## Webshell triage (triage only, not proof)",
         "",
-        f"Cutoff {t.since.isoformat()}; {t.files_seen} file(s) with a triage extension seen, "
+        f"Cutoff {t.since.isoformat()}; {t.files_seen} triage file(s) seen "
+        "(page, handler, assembly, compiled and config files), "
         f"{len(t.hits)} listed, {t.ioc_matches} IOC match(es). Normal compilation and deployments "
         "also produce new files, and an attacker can set any mtime, so an empty list does not clear "
         "a host.",
@@ -192,18 +193,20 @@ def to_markdown(rep: Report) -> str:
         out += ["**Incomplete:** some files could not be read; see the lists below.", ""]
     if rep.diff is not None:
         d = rep.diff
-        verdict = "shown for every key in scope" if d.rotation_shown else "NOT PROVEN"
+        verdict = (
+            "every key in scope changed" if d.rotation_shown else "some keys unchanged or not comparable"
+        )
         out += [
-            f"## Rotation: {verdict}",
+            f"## Key changes: {verdict}",
             "",
             f"- Explicit keys: {d.explicit_pre} before, {d.explicit_post} after; "
             f"{d.unchanged} unchanged, {d.rotated} changed in place, {d.new} new, "
             f"{d.removed_elements} element(s) removed.",
             f"- Encrypted sections: {d.protected_unchanged} unchanged, {d.protected_changed} changed "
-            "(changed ciphertext is consistent with a rotation; it does not prove one).",
+            "(changed ciphertext is consistent with a new key; it does not show that the key is new).",
             f"- AutoGenKey registry values: {d.registry_unchanged} unchanged, {d.registry_changed} changed.",
             f"- Hosts relying on auto-generated keys with no before/after registry evidence: "
-            f"{', '.join(d.auto_hosts_unproven) or 'none'}.",
+            f"{', '.join(d.auto_hosts_no_registry_evidence) or 'none'}.",
             f"- Hosts missing from the post snapshot: {', '.join(d.hosts_missing) or 'none'}.",
             "- A config change takes effect after IIS (or the host) restarts; files cannot show that.",
             "",

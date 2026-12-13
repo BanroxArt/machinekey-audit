@@ -26,7 +26,7 @@ from typing import Any
 from .model import Finding, KeyMode, MachineKeyRecord, RegistryValue, Severity, Snapshot
 from .rules import inventory_findings, live, sort_findings
 
-NOT_PROVEN = frozenset({"MKA201", "MKA202", "MKA203", "MKA204", "MKA206", "MKA208"})
+UNCHANGED_OR_UNKNOWN = frozenset({"MKA201", "MKA202", "MKA203", "MKA204", "MKA206", "MKA208"})
 
 
 @dataclass
@@ -41,7 +41,7 @@ class DiffSummary:
     protected_changed: int = 0
     registry_unchanged: int = 0
     registry_changed: int = 0
-    auto_hosts_unproven: list[str] = field(default_factory=list)
+    auto_hosts_no_registry_evidence: list[str] = field(default_factory=list)
     hosts_missing: list[str] = field(default_factory=list)
     rotation_shown: bool = False
 
@@ -121,7 +121,7 @@ def diff_findings(pre: Snapshot, post: Snapshot) -> tuple[list[Finding], DiffSum
                 Finding(
                     "MKA201",
                     Severity.HIGH,
-                    "Rotation not proven: key unchanged",
+                    "Key unchanged since the pre snapshot",
                     f"{name} {fpr} in the post snapshot already existed in the pre snapshot "
                     f"({len(pre_where[fpr])} place(s)). An attacker who took the old key still has this one.",
                     (f"{r.where} {name}", *(f"pre: {w}" for w in sorted(pre_where[fpr]))),
@@ -146,7 +146,7 @@ def diff_findings(pre: Snapshot, post: Snapshot) -> tuple[list[Finding], DiffSum
                 Finding(
                     "MKA202",
                     Severity.HIGH,
-                    "Rotation not proven: encrypted section unchanged",
+                    "Encrypted section unchanged since the pre snapshot",
                     f"The protected machineKey section ({r.protection_provider}) has the same ciphertext "
                     f"({r.cipher_fingerprint}) as in the pre snapshot, so it holds the same keys.",
                     (r.where,),
@@ -160,7 +160,7 @@ def diff_findings(pre: Snapshot, post: Snapshot) -> tuple[list[Finding], DiffSum
                 Finding(
                     "MKA206",
                     Severity.MEDIUM,
-                    "Rotation not provable: section encrypted after the pre snapshot",
+                    "Cannot compare: section encrypted after the pre snapshot",
                     "The pre snapshot had plaintext keys here and the post snapshot has an encrypted "
                     "section. Encrypting does not change the key. Decrypt on the host and compare, or "
                     "regenerate and record the rotation separately.",
@@ -193,14 +193,15 @@ def diff_findings(pre: Snapshot, post: Snapshot) -> tuple[list[Finding], DiffSum
             continue
         if reg_status.get(host) in ("changed", "unchanged"):
             continue  # shown, or already reported as MKA203
-        s.auto_hosts_unproven.append(host)
+        s.auto_hosts_no_registry_evidence.append(host)
         out.append(
             Finding(
                 "MKA204",
                 Severity.MEDIUM,
-                "Rotation not provable for auto-generated keys",
+                "No before/after registry evidence for auto-generated keys",
                 "This host relies on AutoGenerate keys (explicitly or by default). They live in the "
-                "registry, not in config, so the config diff cannot show a rotation. Export the ASP.NET "
+                "registry, not in config, so the config diff cannot show whether they changed. Export the "
+                "ASP.NET "
                 "AutoGenKey values before and after and include the .reg files in both snapshots.",
                 (host,),
                 "huntress",
@@ -221,5 +222,5 @@ def diff_findings(pre: Snapshot, post: Snapshot) -> tuple[list[Finding], DiffSum
 
     out.extend(inventory_findings(post))
     found = sort_findings(out)
-    s.rotation_shown = not any(f.rule in NOT_PROVEN for f in found)
+    s.rotation_shown = not any(f.rule in UNCHANGED_OR_UNKNOWN for f in found)
     return found, s

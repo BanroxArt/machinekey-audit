@@ -77,7 +77,9 @@ def test_diff_with_salt_file_and_stdout(
     code = main(["diff", str(pre), str(post), "--salt-file", str(salt)])
     out = capsys.readouterr().out
     assert code == EXIT_FINDINGS  # admin keys unchanged, registry unchanged
-    assert "## Rotation: NOT PROVEN" in out and "MKA201" in out and "MKA203" in out
+    assert (
+        "## Key changes: some keys unchanged or not comparable" in out and "MKA201" in out and "MKA203" in out
+    )
     assert "file salt" in out
     assert_no_key_material(out)
     assert salt.read_text().strip()[:16] not in out

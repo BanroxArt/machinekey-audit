@@ -1,11 +1,11 @@
 # machinekey-audit
 
-> Offline Python CLI that inventories ASP.NET <machineKey> settings in a copied IIS config tree, reports HMAC-SHA256 fingerprints instead of key values, flags disclosed, shared, plaintext and legacy keys, and diffs pre-patch against post-rotation snapshots to show whether keys were rotated after CVE-2026-142748 (NemesIIS). Also lists recently modified ASP.NET files for webshell triage. Standard library only, Python 3.11+. MIT licence. Built and maintained by Art Akopian, CEO of Banrox. Engineering checklist, not legal advice. Tested on synthetic data only.
+> Offline Python CLI that inventories ASP.NET <machineKey> settings in a copied IIS config tree, reports HMAC-SHA256 fingerprints instead of key values, flags disclosed, shared, plaintext and legacy keys, and diffs pre-patch against post-rotation snapshots to show whether each configured or auto-generated key value changed after CVE-2026-142748 (NemesIIS). Also lists recently modified ASP.NET and .config files for webshell triage. Standard library only, Python 3.11+. MIT licence. Built and maintained by Art Akopian, CEO of Banrox. Engineering checklist, not legal advice. Tested on synthetic data only.
 
 ## Docs
 
 - [README](README.md): why, snapshot layout, fingerprints, rule tables (MKA101-MKA208), exit codes, limits
-- [Sources](docs/sources.md): CISA alert of 2026-12-10, Huntress NemesIIS post, Microsoft machineKey schema page, Microsoft Threat Intelligence on disclosed keys, MSTIC MachineKeys.csv
+- [Sources](docs/sources.md): CISA alert of 2026-12-10 (revised 2026-12-11), Huntress NemesIIS post, Microsoft machineKey schema page, Microsoft Threat Intelligence on disclosed keys, MSTIC MachineKeys.csv
 - [SKILL.md](SKILL.md): when and how an agent should run it
 - [CHANGELOG](CHANGELOG.md)
 

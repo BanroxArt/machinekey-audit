@@ -1,6 +1,6 @@
 # machinekey-audit inventory report
 
-Generated 2026-12-11T17:53:43+00:00 by machinekey-audit 0.1.0. Fingerprints are HMAC-SHA256 truncated to 16 hex digits, salt `eccdb155caff` (random, this run only); compare them only with reports that show the same salt id. No key values are in this report.
+Generated 2026-12-13T23:53:44+00:00 by machinekey-audit 0.1.0. Fingerprints are HMAC-SHA256 truncated to 16 hex digits, salt `cd33c7e89b15` (random, this run only); compare them only with reports that show the same salt id. No key values are in this report.
 
 Findings: 0 critical, 1 high, 7 medium, 2 low, 0 info.
 
@@ -21,11 +21,11 @@ Findings: 0 critical, 1 high, 7 medium, 2 low, 0 info.
 
 ### Details
 
-- **MKA103 Same key on different applications.** Key k:398c5a3f14425035 is configured for 2 different application paths on 2 host(s). Stealing it from any one of them gives ViewState forgery on all. Source: https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet
+- **MKA103 Same key on different applications.** Key k:c535fe60b262e81a is configured for 2 different application paths on 2 host(s). Stealing it from any one of them gives ViewState forgery on all. Source: https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet
   - `web01:inetpub/wwwroot/admin/web.config:4 validationKey`
   - `web01:inetpub/wwwroot/shop/web.config:4 validationKey`
   - `web02:inetpub/wwwroot/shop/web.config:4 validationKey`
-- **MKA104 Same key on several hosts (farm-shaped).** Key k:2bae68b687802aaf is used for the same application path on 2 hosts: web01, web02. That is how a web farm is meant to work, but rotation has to reach every node with the same new value, and one exposed node exposes the farm. Source: https://www.microsoft.com/en-us/security/blog/2025/02/06/code-injection-attacks-using-publicly-disclosed-asp-net-machine-keys/
+- **MKA104 Same key on several hosts (farm-shaped).** Key k:ad3128bb36ae8ed7 is used for the same application path on 2 hosts: web01, web02. That is how a web farm is meant to work, but rotation has to reach every node with the same new value, and one exposed node exposes the farm. Source: https://www.microsoft.com/en-us/security/blog/2025/02/06/code-injection-attacks-using-publicly-disclosed-asp-net-machine-keys/
   - `web01:inetpub/wwwroot/shop/web.config:4 decryptionKey`
   - `web02:inetpub/wwwroot/shop/web.config:4 decryptionKey`
 - **MKA105 Explicit key stored in plaintext.** validationKey and decryptionKey sit unencrypted in the file. Microsoft recommends encrypting the machineKey section at deployment so the values never exist in plaintext on disk. Source: https://www.microsoft.com/en-us/security/blog/2025/02/06/code-injection-attacks-using-publicly-disclosed-asp-net-machine-keys/
@@ -51,15 +51,15 @@ Findings: 0 critical, 1 high, 7 medium, 2 low, 0 info.
 
 | Host | File | Line | Location | validation | decryption | validationKey | decryptionKey | Protected |
 |---|---|---|---|---|---|---|---|---|
-| web01 | inetpub/wwwroot/admin/web.config | 4 |  | SHA1 | 3DES | explicit `k:398c5a3f14425035`, 64 hex | explicit `k:9ce07bf58cd6ec95`, 48 hex |  |
-| web01 | inetpub/wwwroot/admin/web.config.bak (backup) | 4 |  | HMACSHA256 | AES | explicit `k:398c5a3f14425035`, 64 hex | explicit `k:9ce07bf58cd6ec95`, 48 hex |  |
-| web01 | inetpub/wwwroot/shop/web.config | 4 |  | HMACSHA256 | AES | explicit `k:398c5a3f14425035`, 64 hex | explicit `k:2bae68b687802aaf`, 64 hex |  |
-| web02 | Framework64/v4.0.30319/Config/web.config (comment) | 4 |  | HMACSHA256 | AES | explicit `k:f97f8d9b80493466`, 64 hex | explicit `k:5a1eebbc5dc6cb4d`, 64 hex |  |
+| web01 | inetpub/wwwroot/admin/web.config | 4 |  | SHA1 | 3DES | explicit `k:c535fe60b262e81a`, 64 hex | explicit `k:da688da26c18a7ce`, 48 hex |  |
+| web01 | inetpub/wwwroot/admin/web.config.bak (backup) | 4 |  | HMACSHA256 | AES | explicit `k:c535fe60b262e81a`, 64 hex | explicit `k:da688da26c18a7ce`, 48 hex |  |
+| web01 | inetpub/wwwroot/shop/web.config | 4 |  | HMACSHA256 | AES | explicit `k:c535fe60b262e81a`, 64 hex | explicit `k:ad3128bb36ae8ed7`, 64 hex |  |
+| web02 | Framework64/v4.0.30319/Config/web.config (comment) | 4 |  | HMACSHA256 | AES | explicit `k:61978445d081fcc2`, 64 hex | explicit `k:2e50524f7a0661ab`, 64 hex |  |
 | web02 | Framework64/v4.0.30319/Config/web.config | 5 |  | HMACSHA256 (default) | Auto (default) | auto | default (IsolateApps) |  |
-| web02 | inetpub/wwwroot/shop/web.config | 4 |  | HMACSHA256 | AES | explicit `k:398c5a3f14425035`, 64 hex | explicit `k:2bae68b687802aaf`, 64 hex |  |
+| web02 | inetpub/wwwroot/shop/web.config | 4 |  | HMACSHA256 | AES | explicit `k:c535fe60b262e81a`, 64 hex | explicit `k:ad3128bb36ae8ed7`, 64 hex |  |
 
 | Host | .reg file | Line | Value | Bytes | Fingerprint |
 |---|---|---|---|---|---|
-| web02 | aspnet-hklm.reg | 4 | `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\ASP.NET\4.0.30319.0\AutoGenKeys\S-1-5-82-0000` AutoGenKeyV4 | 40 | `b:a5202f63da453d08` |
+| web02 | aspnet-hklm.reg | 4 | `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\ASP.NET\4.0.30319.0\AutoGenKeys\S-1-5-82-0000` AutoGenKeyV4 | 40 | `b:430eea00a8331300` |
 
 Engineering checklist, not legal advice. Triage output is not proof of compromise.

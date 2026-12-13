@@ -11,5 +11,5 @@ The story in the data:
 Files:
 
 - `inventory.md`, `inventory.json`: the pre-patch tree. MKA103 because one key configures both `shop` and `admin`; MKA104 for the farm; plaintext, comment, backup, algorithm and isolation findings.
-- `diff.md`, `diff.json`: `Rotation: NOT PROVEN`. MKA201 for the `admin` keys (one of them is the old `shop` key, found in three places in the pre tree). The registry value changed, so `web02` gets no MKA204.
-- `triage.md`: the post tree's `web01/inetpub` with the default cutoff. `upload.ashx` was modified on 2026-12-09; `_vti_1a2b3c.aspx` is listed by name even though its mtime says 2023. `Default.aspx`, untouched since 2023, is not listed.
+- `diff.md`, `diff.json`: `Key changes: some keys unchanged or not comparable`. MKA201 for the `admin` keys (one of them is the old `shop` key, found in three places in the pre tree). The registry value changed, so `web02` gets no MKA204.
+- `triage.md`: the post tree's `web01/inetpub` with the default cutoff. `upload.ashx` and `admin/web.config` were modified on 2026-12-09, after the default cutoff of 2026-12-08; the other `web.config` files carry the copy date of 2026-12-06 and are not listed; `_vti_1a2b3c.aspx` is listed by name even though its mtime says 2023. `Default.aspx`, untouched since 2023, is not listed.

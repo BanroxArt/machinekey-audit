@@ -93,7 +93,8 @@ def test_symlinks_skipped(tmp_path: Path) -> None:
 
 
 def test_parse_since() -> None:
-    assert parse_since("2026-12-09") == DEFAULT_SINCE
+    assert dt.datetime(2026, 12, 8, tzinfo=dt.UTC) == DEFAULT_SINCE
+    assert parse_since("2026-12-08") == DEFAULT_SINCE
     assert parse_since("2026-12-09T08:00:00-08:00").utcoffset() == dt.timedelta(hours=-8)
     assert parse_since("2026-12-09T16:00:00").tzinfo == dt.UTC
     with pytest.raises(InputError):
@@ -131,3 +132,41 @@ def test_hash_read_error(tree: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("machinekeyaudit.triage._sha256", boom)
     res = triage([tree], hash_all=True)
     assert res.errors and all(h.sha256 is None for h in res.hits)
+
+
+DEC8 = dt.datetime(2026, 12, 8, 3, tzinfo=dt.UTC).timestamp()
+
+
+def test_config_files_modified_after_cutoff_are_listed(tmp_path: Path) -> None:
+    root = tmp_path / "inetpub"
+    touch(root, "wwwroot/web.config", NEW, "<configuration />")
+    touch(root, "wwwroot/web.config.bak", DEC8, "<configuration />")
+    touch(root, "wwwroot/old/web.config", OLD, "<configuration />")
+    touch(root, "wwwroot/notes.txt", NEW)
+    res = triage([root])
+    assert [h.path for h in res.hits] == ["wwwroot/web.config", "wwwroot/web.config.bak"]
+    assert res.files_seen == 3
+    for h in res.hits:
+        assert h.reasons[0] == "modified on or after cutoff"
+        assert any(r.startswith("config file or backup copy") for r in h.reasons)
+    # An explicit later cutoff still applies to config files.
+    assert [h.path for h in triage([root], parse_since("2026-12-09")).hits] == ["wwwroot/web.config"]
+
+
+def test_dec8_file_listed_by_default_cutoff(tmp_path: Path) -> None:
+    root = tmp_path / "r"
+    touch(root, "a/upload.ashx", DEC8)
+    touch(root, "a/before.ashx", dt.datetime(2026, 12, 7, 23, tzinfo=dt.UTC).timestamp())
+    assert [h.path for h in triage([root]).hits] == ["a/upload.ashx"]
+
+
+def test_cli_help_shows_default_since(capsys: pytest.CaptureFixture[str]) -> None:
+    from machinekeyaudit.cli import main
+
+    for argv in (["-h"], ["triage", "--help"]):
+        with pytest.raises(SystemExit) as e:
+            main(argv)
+        assert e.value.code == 0
+    top, sub = (" ".join(s.split()) for s in capsys.readouterr().out.split("usage: machinekey-audit triage"))
+    assert ".config" in top
+    assert "default: 2026-12-08" in sub

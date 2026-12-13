@@ -96,6 +96,12 @@ def main_demo(out: Path) -> None:
         put(post, "web01/inetpub/wwwroot/shop/upload.ashx", "<%@ WebHandler %>")
         recent = 1_796_846_400  # 2026-12-09 20:00 UTC, after the default cutoff
         os.utime(post / "web01/inetpub/wwwroot/shop/upload.ashx", (recent, recent))
+        # Config files as a copy taken on 2026-12-06 would have them: before the cutoff, so not listed.
+        copied = 1_796_515_200  # 2026-12-06 00:00 UTC
+        for cfg_path in (post / "web01" / "inetpub").rglob("web.config*"):
+            os.utime(cfg_path, (copied, copied))
+        edited = post / "web01/inetpub/wwwroot/admin/web.config"
+        os.utime(edited, (recent, recent))  # admin web.config edited after the cutoff
         main(
             ["inventory", str(pre), "--md", str(out / "inventory.md"), "--json", str(out / "inventory.json")]
         )

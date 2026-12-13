@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "machinekey-audit"
 version = "0.1.0"
-description = "Offline audit of ASP.NET <machineKey> settings across copied IIS config trees: keyed fingerprints instead of key material, shared and publicly disclosed keys, legacy algorithms, and a pre/post diff that shows whether a rotation actually happened. Engineering checklist, not legal advice."
+description = "Offline audit of ASP.NET <machineKey> settings across copied IIS config trees: keyed fingerprints instead of key material, shared and publicly disclosed keys, legacy algorithms, and a pre/post diff that shows whether each key value changed. Engineering checklist, not legal advice."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Art Akopian", email = "opensource@banrox.com" }]

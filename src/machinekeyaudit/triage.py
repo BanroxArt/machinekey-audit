@@ -1,9 +1,9 @@
 """Webshell triage over copied web roots and Temporary ASP.NET Files. Triage only, not proof.
 
 Lists files with the extensions an IIS/ASP.NET implant usually has (.aspx, .ashx,
-.asmx, .dll, .compiled) whose modification time is on or after a cutoff, plus
-any file whose name matches the keyed webshell pattern Huntress reported,
-whatever its mtime. Neither is evidence of compromise on its own:
+.asmx, .dll, .compiled), and .config files and their backup copies, whose
+modification time is on or after a cutoff, plus any file whose name matches the
+keyed webshell pattern Huntress reported, whatever its mtime. Neither is evidence of compromise on its own:
 
 - ASP.NET compiles pages on first request, so new App_Web_*.dll and .compiled
   files appear in Temporary ASP.NET Files on any busy server (Huntress says the
@@ -26,9 +26,10 @@ from pathlib import Path
 from typing import Any
 
 from .errors import InputError
+from .snapshot import is_config_name
 
 EXTENSIONS = (".aspx", ".ashx", ".asmx", ".dll", ".compiled")
-DEFAULT_SINCE = dt.datetime(2026, 12, 9, tzinfo=dt.UTC)
+DEFAULT_SINCE = dt.datetime(2026, 12, 8, tzinfo=dt.UTC)
 VTI_NAME = re.compile(r"^_vti_[0-9a-f]{6}\.aspx$", re.I)
 APP_WEB = re.compile(r"^App_Web_.*\.dll$", re.I)
 MAX_HASH_BYTES = 512 * 1024 * 1024
@@ -137,7 +138,8 @@ def triage(
                     kept.append(d)
             dirnames[:] = kept
             for name in sorted(filenames):
-                if not name.lower().endswith(EXTENSIONS):
+                config = is_config_name(name)
+                if not (config or name.lower().endswith(EXTENSIONS)):
                     continue
                 path = here / name
                 if path.is_symlink():
@@ -152,6 +154,10 @@ def triage(
                 reasons = []
                 if st.st_mtime >= cutoff:
                     reasons.append("modified on or after cutoff")
+                    if config:
+                        reasons.append(
+                            "config file or backup copy; check what changed, compare with the snapshot diff"
+                        )
                     if APP_WEB.match(name):
                         reasons.append("App_Web_*.dll: ordinary dynamic compilation output too")
                 if VTI_NAME.match(name):

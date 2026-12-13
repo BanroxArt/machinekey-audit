@@ -8,7 +8,7 @@ abstract: >-
   machineKey element with keyed HMAC-SHA256 fingerprints instead of key material, flags publicly
   disclosed, shared, plaintext, committed and legacy-algorithm keys, diffs a pre-patch snapshot
   against a post-rotation snapshot (including AutoGenKey registry exports) to show whether
-  rotation happened, and lists recently modified ASP.NET files for webshell triage. Engineering
+  each key value changed, and lists recently modified ASP.NET and .config files for webshell triage. Engineering
   checklist, not legal advice. Tested on synthetic data only.
 authors:
   - family-names: Akopian
